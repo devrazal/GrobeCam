@@ -64,6 +64,7 @@ class MainWindow(QMainWindow):
         self._restore_settings()
         self._start_pipeline()
         self._apply_startup_defaults()
+        self._check_for_updates()
 
     # ------------------------------------------------------------------
     # Window Setup
@@ -165,6 +166,35 @@ class MainWindow(QMainWindow):
         # Stats bar
         self._stats_bar = StatsBar()
         self.setStatusBar(self._stats_bar)
+
+    # ------------------------------------------------------------------
+    # Auto-Updater
+    # ------------------------------------------------------------------
+
+    def _check_for_updates(self):
+        from core.updater import UpdateChecker
+        self._updater_thread = UpdateChecker(self)
+        self._updater_thread.update_available.connect(self._on_update_available)
+        self._updater_thread.start()
+
+    def _on_update_available(self, version: str, notes: str, download_url: str):
+        msg = QMessageBox(self)
+        msg.setWindowTitle("Update Available")
+        msg.setIcon(QMessageBox.Icon.Information)
+        msg.setText(f"<b>A new version of GrobeCam ({version}) is available!</b><br><br>Do you want to update now? The application will restart automatically.")
+        msg.setDetailedText(notes)
+        msg.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        
+        if msg.exec() == QMessageBox.StandardButton.Yes:
+            from core.updater import apply_update
+            # Stop pipeline before overwriting
+            if hasattr(self, '_pipeline'):
+                self._pipeline.stop()
+            apply_update(download_url)
+
+    # ------------------------------------------------------------------
+    # Shutdown
+    # ------------------------------------------------------------------
 
     # ------------------------------------------------------------------
     # Menu Bar
