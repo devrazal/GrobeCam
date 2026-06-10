@@ -17,8 +17,9 @@ def clean_build():
 def build():
     clean_build()
     
+    import sys
     args = [
-        "pyinstaller",
+        sys.executable, "-m", "PyInstaller",
         "--name=GrobeCam",
         "--windowed",     # No console window
         "--noconfirm",    # Overwrite output

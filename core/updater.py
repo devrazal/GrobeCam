@@ -11,9 +11,8 @@ import tempfile
 import subprocess
 from PyQt6.QtCore import QThread, pyqtSignal
 
-# NOTE: The user has not provided their repository yet. 
-# They must change this to their actual GitHub repository (e.g., "mjrts/GrobeCam")
-GITHUB_REPO = "mjrts/GrobeCam"
+# NOTE: The auto-updater points to your GitHub repository
+GITHUB_REPO = "devrazal/GrobeCam"
 CURRENT_VERSION = "v1.0.0"
 
 class UpdateChecker(QThread):
