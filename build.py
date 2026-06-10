@@ -44,11 +44,23 @@ def build():
     
     try:
         subprocess.run(args, check=True)
-        print("\nBuild complete! The executable is located in the 'dist/GrobeCam' directory.")
+        print("\nPyInstaller build complete! The application folder is in 'dist/GrobeCam'.")
+        
+        # Now run NSIS to package the folder into a Setup.exe
+        print("\nRunning NSIS to package the installer...")
+        nsis_path = r"C:\Program Files (x86)\NSIS\makensis.exe"
+        if not os.path.exists(nsis_path):
+            nsis_path = "makensis" # fallback to PATH
+            
+        nsis_args = [nsis_path, "installer.nsi"]
+        subprocess.run(nsis_args, check=True)
+        print("\nSUCCESS! Installer built: dist/GrobeCam_Setup.exe")
+        
     except subprocess.CalledProcessError as e:
         print(f"\nBuild failed: {e}")
-    except FileNotFoundError:
-        print("\nError: pyinstaller not found. Did you run 'pip install -r requirements.txt'?")
+    except FileNotFoundError as e:
+        print("\nError: NSIS compiler (makensis) not found.")
+        print("Please install NSIS from https://nsis.sourceforge.io/Download")
 
 if __name__ == "__main__":
     build()
